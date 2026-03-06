@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scroll TikTok Sampe Buka</title>
+    
+    <style>
+        /* CSS UNTUK TAMPILAN MOBILE */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden; /* Biar gak ada scroll double */
+        }
+
+        /* Container utama seperti layar HP */
+        #app-container {
+            width: 100%;
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory; /* Efek magnet scroll TikTok */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Overlay Status di atas (Sticky) */
+        #status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            z-index: 100;
+            text-align: center;
+            display: flex;
+            justify-content: space-around;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px black;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 217, 0, 0.5);
+        }
+
+        /* Desain tiap "Video" slide */
+        .video-slide {
+            width: 100%;
+            height: 100vh;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* Variasi Konten */
+        .makanan { 
+            background: linear-gradient(45deg, #2c3e50, #000000); 
+            border-left: 5px solid #e74c3c;
+        }
+        .aman { 
+            background: linear-gradient(45deg, #1a1a1a, #000000); 
+            border-left: 5px solid #2ecc71;
+        }
+
+        h2 { font-size: 1.5rem; margin-bottom: 10px; }
+        p { font-size: 1rem; opacity: 0.8; }
+
+        .warning {
+            color: #ff4757;
+            font-weight: bold;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.2; }
+        }
+
+        /* Tombol Darurat Buka */
+        .btn-buka {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #e74c3c;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="status-bar">
+        <div class="stat-item">🕒 <span id="timer">17:30</span></div>
+        <div class="stat-item">🙏 Iman: <span id="iman">100</span>%</div>
+    </div>
+
+    <div id="app-container">
+        <div class="video-slide aman">
+            <h2>🐱 Kucing Joget</h2>
+            <p>Lucu banget! Iman kamu tetap stabil.</p>
+            <p style="font-size: 12px; margin-top: 50px;">⬇️ Scroll ke bawah untuk lanjut</p>
+        </div>
+
+        <div class="video-slide makanan" data-type="bahaya">
+            <h2>🍜 Mukbang Mie Pedas</h2>
+            <p class="warning">AWAS! Bau bumbunya sampe sini!</p>
+            <p>Iman berkurang tiap detik di sini!</p>
+        </div>
+
+        <div class="video-slide aman">
+            <h2>🕌 Kultum Singkat</h2>
+            <p>Mendengarkan ceramah membuat hati tenang.</p>
+            <p>Iman bertambah +5%</p>
+        </div>
+
+        <div class="video-slide makanan" data-type="bahaya">
+            <h2>🍹 Es Jeruk Peras Segar</h2>
+            <p class="warning">Lihat embun di gelasnya...</p>
+            <p>Hati-hati, tenggorokan mulai kering!</p>
+        </div>
+
+        <div class="video-slide aman">
+            <h2>🌅 Tips Mudik 2026</h2>
+            <p>Info penting biar gak macet di jalan.</p>
+        </div>
+
+        <div class="video-slide aman">
+            <h2>🏁 Kamu sudah di ujung FYP</h2>
+            <p>Scroll balik ke atas atau tunggu adzan!</p>
+            <button class="btn-buka" onclick="menyerah()">Mokel Sekarang (Menyerah)</button>
+        </div>
+    </div>
+
+    <script>
+        let iman = 100;
+        let menit = 30; // Mulai dari 17:30 (30 menit menuju 18:00)
+        const appContainer = document.getElementById('app-container');
+        const imanDisplay = document.getElementById('iman');
+        const timerDisplay = document.getElementById('timer');
+
+        // 1. Logika Waktu (1 detik asli = 1 menit di game)
+        const gameClock = setInterval(() => {
+            menit--;
+            let displayMenit = 60 - menit;
+            if (displayMenit == 60) displayMenit = "00";
+            
+            timerDisplay.innerText = `17:${displayMenit}`;
+
+            if (menit <= 0) {
+                clearInterval(gameClock);
+                clearInterval(imanLogic);
+                alert("🏆 ALLAHU AKBAR! Adzan Maghrib berkumandang. Kamu MENANG!");
+                location.reload();
+            }
+        }, 2000);
+
+        // 2. Logika Iman (Berkurang jika melihat konten 'bahaya')
+        const imanLogic = setInterval(() => {
+            // Cek slide mana yang sedang dilihat
+            const slides = document.querySelectorAll('.video-slide');
+            let currentSlide;
+            
+            slides.forEach(slide => {
+                const rect = slide.getBoundingClientRect();
+                if (rect.top >= 0 && rect.top < window.innerHeight / 2) {
+                    currentSlide = slide;
+                }
+            });
+
+            if (currentSlide && currentSlide.getAttribute('data-type') === 'bahaya') {
+                iman -= 2;
+            } else {
+                if (iman < 100) iman += 0.5; // Iman naik pelan-pelan kalau liat yang aman
+            }
+
+            imanDisplay.innerText = Math.floor(iman);
+
+            if (iman <= 0) {
+                clearInterval(gameClock);
+                clearInterval(imanLogic);
+                alert("💀 IMAN JEBOL! Kamu lari ke dapur minum air keran. GAME OVER!");
+                location.reload();
+            }
+        }, 500);
+
+        function menyerah() {
+            alert("Yah... dikit lagi padahal. Semangat ya besok!");
+            location.reload();
+        }
+    </script>
+</body>
+  </html>
+          
